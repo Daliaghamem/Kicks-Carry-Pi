@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AAAAA — Luxury Master Quality Boutique</title>
+    <title>kicks carry pi — Luxury Master Quality Boutique</title>
 
     <!-- تحميل SDK الخاص بشبكة Pi بشكل آمن مع حارس لأخطاء التحميل -->
     <script>
@@ -17,8 +17,9 @@
             };
             (document.head || document.documentElement).appendChild(s);
         };
-        window.__loadPiSdkSafe();
     </script>
+    <!-- تحميل SDK الخاص بشبكة Pi -->
+    <script src="https://sdk.minepi.com/pi-sdk.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
@@ -703,7 +704,6 @@
             letter-spacing: 2px;
             color: var(--sage-mint);
             margin-bottom: 6px;
-            text-transform: uppercase;
         }
 
         .luxury-confirm-title {
@@ -1008,7 +1008,7 @@
     <header class="site-header" id="siteHeader">
         <div class="header-top-brand-row">
             <a href="#top" class="brand-identity-link" id="brandHomeLink">
-                <span class="brand-title-text">AAAAA</span>
+                <span class="brand-title-text">kicks carry pi</span>
             </a>
         </div>
 
@@ -1029,9 +1029,10 @@
             <div class="controls-spacer"></div>
 
             <div class="controls-right">
-                <button type="button" class="pi-login-icon-btn" id="piLoginBtn" title="Sign in to AAAAA with Pi">
+                <button type="button" class="pi-login-icon-btn" id="piLoginBtn" title="Sign in to kicks carry pi with Pi">
                     <span>π</span>
                     <span id="piUserShortLabel">👤</span>
+                    <span id="piUserBadge" style="display: none;"></span>
                 </button>
 
                 <button type="button" class="pi-logout-arrow-btn" id="piLogoutArrowBtn" title="Sign Out" aria-label="Sign Out">
@@ -1113,7 +1114,7 @@
             <button type="button" class="policy-link-btn" data-policy="shipping">SHIPPING &amp; RETURNS</button>
         </div>
 
-        <p class="footer-copy">© 2026 AAAAA. ALL RIGHTS RESERVED.</p>
+        <p class="footer-copy">© 2026 kicks carry pi. ALL RIGHTS RESERVED.</p>
     </footer>
 
     <!-- خلفية القوائم الجانبية -->
@@ -1181,9 +1182,9 @@
                     <path d="M12 2L15 8L22 9L17 14L18 21L12 18L6 21L7 14L2 9L9 8L12 2Z"></path>
                 </svg>
             </div>
-            <div class="luxury-confirm-kicker">AAAAA CONCIERGE</div>
+            <div class="luxury-confirm-kicker">kicks carry pi CONCIERGE</div>
             <h4 class="luxury-confirm-title" id="luxuryConfirmTitle">Confirm Departure</h4>
-            <p class="luxury-confirm-desc" id="luxuryConfirmDesc">Are you sure you wish to leave AAAAA?</p>
+            <p class="luxury-confirm-desc" id="luxuryConfirmDesc">Are you sure you wish to leave kicks carry pi?</p>
             <div class="luxury-confirm-actions">
                 <button type="button" class="luxury-btn-stay" id="luxuryConfirmStayBtn">Stay in Boutique</button>
                 <button type="button" class="luxury-btn-leave" id="luxuryConfirmLeaveBtn">Confirm</button>
@@ -1208,8 +1209,8 @@
             terms: {
                 titleEn: "Terms & Conditions",
                 titleAr: "الشروط والأحكام",
-                bodyEn: "All orders placed on AAAAA are subject to availability, Pi Network payment verification, and private quality inspection prior to dispatch.",
-                bodyAr: "تخضع جميع الطلبات في AAAAA للتوافر وتأكيد الدفع عبر شبكة Pi وفحص الجودة الخاص قبل الشحن."
+                bodyEn: "All orders placed on kicks carry pi are subject to availability, Pi Network payment verification, and private quality inspection prior to dispatch.",
+                bodyAr: "تخضع جميع الطلبات في kicks carry pi للتوافر وتأكيد الدفع عبر شبكة Pi وفحص الجودة الخاص قبل الشحن."
             },
             privacy: {
                 titleEn: "Privacy Policy",
@@ -1239,29 +1240,32 @@
 
         let currentLang = "en";
         let cart = [];
-        let piUser = null;
+        let authenticatedUser = null;
         let accessToken = null;
-        let isPiAuthenticating = false;
+        let isAuthenticating = false;
 
         /* ============================================================
-           إعدادات Pi OAuth ومزامنة الجلسة (محفوظة كما هي)
+           1) إعدادات Pi OAuth وبيانات الجلسة
            ============================================================ */
-        const PI_STORE_NAME = "AAAAA";
-        const PI_CLIENT_ID = "اكتب هنا باي كلاينت اي دي الخاص بتطبيقك";
-        const PI_REDIRECT_URI = "اكتب هنا لينك تطبيقك";
+        const PI_STORE_NAME = "kicks carry pi";
+        const PI_CLIENT_ID = "اكتب هنا الكلاينت اي دي بتاع تطبيقك";
+        const PI_REDIRECT_URI = "https://kicks-carry-pi.vercel.app/";
         const PI_SANDBOX = false;
         const PI_EXTERNAL_SCOPES = "username wallet_address";
-        const SYNC_CHANNEL = "vip_store_pi_pioneers_sync_948271";
-        const PI_SESSION_STORAGE_KEY = "vip_store_pi_user";
+        const SYNC_CHANNEL = "pi_a2u_pioneers_sync_948271";
 
-        // تجاهل أخطاء انتهاء مهلة رسائل Pi عند التشغيل خارج بيئة Pi المدمجة
+        // تجاهل أخطاء Messaging promise timeout عند التشغيل خارج بيئة Pi المدمجة
         window.addEventListener("unhandledrejection", (event) => {
             const msg = event && event.reason ? String(event.reason.message || event.reason) : "";
             if (msg.includes("Messaging promise") && msg.includes("timed out")) {
                 event.preventDefault();
+                console.warn("Pi SDK host bridge unavailable or timed out; running in standalone mode.");
             }
         });
 
+        /* ============================================================
+           2) التحقق من وجود المتصفح داخل Pi Browser وتهيئة Pi SDK
+           ============================================================ */
         function isInsidePiBrowser() {
             const uaMatch = /PiBrowser/i.test(navigator.userAgent);
             const hasPiBridge = Boolean(window.Pi && (window.ReactNativeWebView || window.parent !== window));
@@ -1273,25 +1277,34 @@
                 if (window.Pi && typeof window.Pi.init === "function") {
                     const initResult = window.Pi.init({ version: "2.0", sandbox: PI_SANDBOX });
                     if (initResult && typeof initResult.catch === "function") {
-                        initResult.catch(() => {});
+                        initResult.catch((e) => console.warn("Pi.init bridge notice:", e));
                     }
                     return true;
                 }
-            } catch (e) {}
+            } catch (e) {
+                console.error("Pi.init error:", e);
+            }
             return false;
         }
 
-        function initPiSdk() {
-            if (typeof window.__loadPiSdkSafe === "function") {
-                window.__loadPiSdkSafe();
+        /* ============================================================
+           3) تحديث شارة المستخدم وحفظ الجلسة ومزامنتها وتسجيل الخروج
+           ============================================================ */
+        function setAuthLabel(text) {
+            const badge = document.getElementById("piUserBadge");
+            const shortLabel = document.getElementById("piUserShortLabel");
+            if (badge) {
+                if (text) {
+                    badge.textContent = text;
+                    badge.style.display = "inline-block";
+                } else {
+                    badge.textContent = "";
+                    badge.style.display = "none";
+                }
             }
-            const initialized = safeInitPi();
-            const savedUser = loadSavedPiSession();
-            if (savedUser && !piUser) {
-                piUser = savedUser;
-                updatePiUI();
+            if (shortLabel) {
+                shortLabel.style.display = text ? "none" : "inline";
             }
-            return initialized;
         }
 
         function syncUserToA2UConsole(user) {
@@ -1302,11 +1315,44 @@
                     store: PI_STORE_NAME,
                     uid: user.uid,
                     username: user.username || "Pioneer",
+                    wallet_address: user.wallet_address || "",
                     time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
                 })
-            }).catch(() => {});
+            }).catch((e) => console.error("Sync error:", e));
         }
 
+        function setSignedIn(user) {
+            authenticatedUser = {
+                uid: user.uid || "",
+                username: user.username || "Pioneer",
+                wallet_address: user.wallet_address || ""
+            };
+            setAuthLabel("@" + authenticatedUser.username);
+            try {
+                sessionStorage.setItem("pi_user", JSON.stringify(authenticatedUser));
+            } catch (e) {}
+            updatePiUI();
+            syncUserToA2UConsole(authenticatedUser);
+            return authenticatedUser;
+        }
+
+        function signOutFromPi() {
+            authenticatedUser = null;
+            accessToken = null;
+            try {
+                sessionStorage.removeItem("pi_user");
+                sessionStorage.removeItem("pi_oauth_state");
+            } catch (e) {}
+            setAuthLabel("");
+            updatePiUI();
+            if (typeof showToast === "function") {
+                showToast(currentLang === "ar" ? "تم تسجيل الخروج بنجاح" : "Signed out successfully");
+            }
+        }
+
+        /* ============================================================
+           4) جلب بيانات المستخدم عبر /v2/me ومسار OAuth الخارجي والعودة منه
+           ============================================================ */
         async function fetchMe(token) {
             const res = await fetch("https://api.minepi.com/v2/me", {
                 headers: { Authorization: "Bearer " + token }
@@ -1316,12 +1362,8 @@
         }
 
         function startExternalSignIn() {
-            const state = (window.crypto && typeof window.crypto.randomUUID === "function")
-                ? window.crypto.randomUUID()
-                : `${Date.now()}_${Math.random().toString(36).slice(2)}`;
-            try {
-                sessionStorage.setItem("vip_store_pi_oauth_state", state);
-            } catch (e) {}
+            const state = crypto.randomUUID();
+            sessionStorage.setItem("pi_oauth_state", state);
 
             const url = new URL("https://accounts.pinet.com/oauth/authorize");
             url.searchParams.set("response_type", "token");
@@ -1334,83 +1376,87 @@
         }
 
         async function handleOAuthCallback() {
-            const hash = window.location.hash ? window.location.hash.slice(1) : "";
+            const hash = window.location.hash.slice(1);
             if (!hash) return false;
 
             const params = new URLSearchParams(hash);
             if (!params.has("access_token") && !params.has("error")) return false;
 
-            let expectedState = null;
-            try {
-                expectedState = sessionStorage.getItem("vip_store_pi_oauth_state");
-                sessionStorage.removeItem("vip_store_pi_oauth_state");
-            } catch (e) {}
+            const expectedState = sessionStorage.getItem("pi_oauth_state");
+            sessionStorage.removeItem("pi_oauth_state");
 
-            try {
-                history.replaceState(null, "", window.location.pathname + window.location.search);
-            } catch (e) {}
+            history.replaceState(null, "", window.location.pathname + window.location.search);
 
             if (!expectedState || params.get("state") !== expectedState) {
-                showToast(currentLang === "ar" ? "فشل تسجيل الدخول إلى AAAAA: عدم تطابق رمز التحقق." : "AAAAA sign-in failed: security check (state) did not match.");
+                showToast("Sign-in failed: security check (state) did not match. Please try again.");
                 return true;
             }
 
             const error = params.get("error");
             if (error) {
-                if (error !== "cancelled") {
-                    showToast(currentLang === "ar" ? "فشل تسجيل الدخول إلى AAAAA عبر Pi: " + error : "AAAAA Pi sign-in failed: " + error);
-                }
+                if (error !== "cancelled") showToast("Pi sign-in failed: " + error);
                 return true;
             }
 
             try {
-                const token = params.get("access_token");
-                accessToken = token;
-                const me = await fetchMe(token);
-                const resolvedUser = {
-                    username: (me && me.username) ? String(me.username).trim() : "Pi Pioneer",
-                    uid: (me && me.uid) ? me.uid : "",
-                    store: PI_STORE_NAME,
-                    mode: "pi"
-                };
-                piUser = resolvedUser;
-                savePiSession(resolvedUser);
-                updatePiUI();
-                syncUserToA2UConsole(resolvedUser);
-                showToast(currentLang === "ar" ? `مرحباً بك في AAAAA @${resolvedUser.username}` : `Welcome to AAAAA, @${resolvedUser.username}`);
+                accessToken = params.get("access_token");
+                const me = await fetchMe(accessToken);
+                setSignedIn(me);
             } catch (err) {
-                showToast(currentLang === "ar" ? "تعذر قراءة بيانات حساب Pi في AAAAA." : "Could not read your Pi identity for AAAAA. Please try again.");
+                console.error("Pi sign-in error:", err);
+                showToast("Could not read your Pi identity. Please try again.");
             }
             return true;
         }
 
-        function loadSavedPiSession() {
-            try {
-                const raw = localStorage.getItem(PI_SESSION_STORAGE_KEY) || sessionStorage.getItem(PI_SESSION_STORAGE_KEY);
-                if (!raw) return null;
-                const parsed = JSON.parse(raw);
-                if (parsed && typeof parsed.username === "string" && parsed.username.trim()) {
-                    return {
-                        username: parsed.username.trim(),
-                        uid: parsed.uid || "",
-                        mode: parsed.mode || "pi"
-                    };
-                }
-            } catch (e) {}
-            return null;
+        /* ============================================================
+           5) الدالة الرئيسية لتسجيل الدخول عبر Pi وإرجاع بيانات المستخدم والـ UID
+           ============================================================ */
+        function onIncompletePaymentFound(payment) {
+            console.warn("Incomplete payment found:", payment);
         }
 
-        function savePiSession(sessionObj) {
+        async function signInWithPi() {
+            if (isAuthenticating) return authenticatedUser;
+
+            if (!isInsidePiBrowser()) {
+                startExternalSignIn();
+                return null;
+            }
+
+            isAuthenticating = true;
+            const btn = document.getElementById("piLoginBtn");
+            const prevLabel = document.getElementById("piUserBadge").textContent;
+            if (btn) btn.disabled = true;
+            setAuthLabel("Signing in...");
+
             try {
-                if (!sessionObj || !sessionObj.username) {
-                    localStorage.removeItem(PI_SESSION_STORAGE_KEY);
-                    sessionStorage.removeItem(PI_SESSION_STORAGE_KEY);
-                    return;
+                if (!safeInitPi() || typeof window.Pi.authenticate !== "function") {
+                    throw new Error("Pi SDK not available");
                 }
-                const payload = JSON.stringify(sessionObj);
-                localStorage.setItem(PI_SESSION_STORAGE_KEY, payload);
-                sessionStorage.setItem(PI_SESSION_STORAGE_KEY, payload);
-            } catch (e) {}
+                const auth = await window.Pi.authenticate(["username", "payments", "wallet_address"], onIncompletePaymentFound);
+                accessToken = auth.accessToken;
+
+                const me = await fetchMe(auth.accessToken);
+                const resolvedUser = {
+                    uid: (me && me.uid) || (auth.user && auth.user.uid) || "",
+                    username: (me && me.username) || (auth.user && auth.user.username) || "Pioneer",
+                    wallet_address: (me && me.wallet_address) || ""
+                };
+                return setSignedIn(resolvedUser);
+            } catch (err) {
+                console.error("Pi Auth Error:", err);
+                setAuthLabel(prevLabel);
+                showToast("Pi sign-in failed. Please try again.");
+                return null;
+            } finally {
+                isAuthenticating = false;
+                if (btn) btn.disabled = false;
+            }
+        }
+
+        function getAuthenticatedPiUid() {
+            return authenticatedUser && authenticatedUser.uid ? authenticatedUser.uid : null;
         }
 
         function showToast(msg) {
@@ -1492,24 +1538,24 @@
             if (type === "signout") {
                 return isAr ? {
                     title: "تأكيد تسجيل الخروج",
-                    desc: "هل ترغب بالتأكيد في تسجيل الخروج من حسابك في AAAAA؟",
+                    desc: "هل ترغب بالتأكيد في تسجيل الخروج من حسابك في kicks carry pi؟",
                     stay: "البقاء في المتجر",
                     leave: "تسجيل الخروج"
                 } : {
                     title: "Confirm Sign Out",
-                    desc: "Are you sure you wish to sign out from your AAAAA session?",
+                    desc: "Are you sure you wish to sign out from your kicks carry pi session?",
                     stay: "Stay Connected",
                     leave: "Sign Out"
                 };
             }
             return isAr ? {
-                title: "مغادرة AAAAA؟",
-                desc: "يبدو أنك على وشك مغادرة AAAAA أو العودة للصفحة السابقة. هل تود المتابعة؟",
+                title: "مغادرة kicks carry pi؟",
+                desc: "يبدو أنك على وشك مغادرة kicks carry pi أو العودة للصفحة السابقة. هل تود المتابعة؟",
                 stay: "البقاء هنا",
                 leave: "مغادرة"
             } : {
-                title: "Leaving AAAAA?",
-                desc: "You are about to navigate away from AAAAA. Would you like to remain here or proceed?",
+                title: "Leaving kicks carry pi?",
+                desc: "You are about to navigate away from kicks carry pi. Would you like to remain here or proceed?",
                 stay: "Stay Here",
                 leave: "Leave"
             };
@@ -1591,65 +1637,27 @@
 
         function updatePiUI() {
             const btn = document.getElementById("piLoginBtn");
-            const label = document.getElementById("piUserShortLabel");
             const banner = document.getElementById("piStatusBanner");
             const logoutBtn = document.getElementById("piLogoutArrowBtn");
 
             if (logoutBtn) logoutBtn.style.display = "inline-flex";
 
-            if (piUser && piUser.username) {
+            if (authenticatedUser && authenticatedUser.username) {
                 btn.classList.add("signed-in");
-                label.textContent = `@${piUser.username}`;
+                setAuthLabel(`@${authenticatedUser.username}`);
                 banner.style.display = "block";
                 banner.textContent = currentLang === "ar"
-                    ? `AAAAA — متصل عبر Pi: @${piUser.username}`
-                    : `AAAAA — Connected with Pi: @${piUser.username}`;
+                    ? `kicks carry pi — متصل عبر Pi: @${authenticatedUser.username}`
+                    : `kicks carry pi — Connected with Pi: @${authenticatedUser.username}`;
             } else {
                 btn.classList.remove("signed-in");
-                label.textContent = "👤";
+                setAuthLabel("");
                 banner.style.display = "none";
             }
         }
 
-        function executePiSignOut() {
-            piUser = null;
-            accessToken = null;
-            savePiSession(null);
-            updatePiUI();
-            showToast(currentLang === "ar" ? "تم تسجيل الخروج من AAAAA" : "Signed out from AAAAA");
-        }
-
         function handlePiSignOut() {
-            openLuxuryConfirmModal("signout", executePiSignOut);
-        }
-
-        async function handlePiLogin() {
-            if (isPiAuthenticating) return;
-            if (!isInsidePiBrowser()) {
-                startExternalSignIn();
-                return;
-            }
-            isPiAuthenticating = true;
-            try {
-                safeInitPi();
-                const auth = await window.Pi.authenticate(["username", "payments", "wallet_address"], () => {});
-                accessToken = auth.accessToken;
-                const me = await fetchMe(auth.accessToken);
-                piUser = {
-                    username: (me && me.username) ? String(me.username).trim() : "Pi Pioneer",
-                    uid: (me && me.uid) ? me.uid : "",
-                    store: PI_STORE_NAME,
-                    mode: "pi"
-                };
-                savePiSession(piUser);
-                updatePiUI();
-                syncUserToA2UConsole(piUser);
-                showToast(currentLang === "ar" ? `مرحباً بك في AAAAA @${piUser.username}` : `Welcome to AAAAA, @${piUser.username}`);
-            } catch (e) {
-                showToast(currentLang === "ar" ? "تعذر تسجيل الدخول عبر Pi" : "Pi sign-in failed or cancelled");
-            } finally {
-                isPiAuthenticating = false;
-            }
+            openLuxuryConfirmModal("signout", signOutFromPi);
         }
 
         async function handlePiCheckout() {
@@ -1669,7 +1677,7 @@
                 await window.Pi.createPayment(
                     {
                         amount: Number(totalPi.toFixed(2)),
-                        memo: "AAAAA Order",
+                        memo: "kicks carry pi Order",
                         metadata: { itemsCount: cart.length }
                     },
                     {
@@ -1697,7 +1705,20 @@
            تهيئة الأحداث عند تحميل الصفحة
            ============================================================ */
         window.addEventListener("DOMContentLoaded", async () => {
-            initPiSdk();
+            safeInitPi();
+            try {
+                const savedRaw = sessionStorage.getItem("pi_user");
+                if (savedRaw) {
+                    const saved = JSON.parse(savedRaw);
+                    if (saved && saved.username) {
+                        authenticatedUser = {
+                            uid: saved.uid || "",
+                            username: saved.username,
+                            wallet_address: saved.wallet_address || ""
+                        };
+                    }
+                }
+            } catch (e) {}
             await handleOAuthCallback();
             updatePiUI();
             renderSitemap();
@@ -1771,7 +1792,7 @@
                 langDropdownMenu.classList.remove("open");
             });
 
-            document.getElementById("piLoginBtn").addEventListener("click", handlePiLogin);
+            document.getElementById("piLoginBtn").addEventListener("click", signInWithPi);
             document.getElementById("piLogoutArrowBtn").addEventListener("click", handlePiSignOut);
             document.getElementById("checkoutPiBtn").addEventListener("click", handlePiCheckout);
 
